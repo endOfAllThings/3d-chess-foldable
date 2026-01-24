@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, useWindowDimensions, SafeAreaView, Switch, Text, Alert } from 'react-native';
+import { View, useWindowDimensions, SafeAreaView, Switch, Text, Alert, TouchableOpacity } from 'react-native';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import { ChessGame } from '../game/ChessLogic';
@@ -22,6 +22,9 @@ export const GameScreen = () => {
     const [playerColor, setPlayerColor] = useState('w');
     const [gameMode, setGameMode] = useState('ai'); // 'ai' or 'pvp'
     const [tabletopMode, setTabletopMode] = useState(false);
+
+    // Camera State: 'top' or 'side'
+    const [cameraView, setCameraView] = useState('top');
 
     const updateState = () => {
         setFen(game.getFen());
@@ -131,6 +134,11 @@ export const GameScreen = () => {
 
     const boardRotation = (playerColor === 'b' && gameMode === 'ai') ? [0, Math.PI, 0] : [0, 0, 0];
 
+    // Determine camera position based on view state
+    // Top view: directly above
+    // Side view: angled perspective
+    const cameraPosition = cameraView === 'top' ? [0, 10, 0] : [0, 6, 8];
+
     return (
         <SafeAreaView style={{ flex: 1, backgroundColor: '#333' }}>
              <View style={{position: 'absolute', top: 40, right: 20, zIndex: 100, flexDirection: 'row', alignItems: 'center'}}>
@@ -140,10 +148,19 @@ export const GameScreen = () => {
                  <Switch value={gameMode === 'pvp'} onValueChange={(v) => setGameMode(v ? 'pvp' : 'ai')} />
              </View>
 
+            <View style={{position: 'absolute', top: 40, left: 20, zIndex: 100, flexDirection: 'row', alignItems: 'center'}}>
+                 <TouchableOpacity onPress={() => setCameraView('top')} style={{marginRight: 10, backgroundColor: cameraView === 'top' ? '#666' : '#444', padding: 5, borderRadius: 5}}>
+                     <Text style={{color: 'white'}}>Top View</Text>
+                 </TouchableOpacity>
+                 <TouchableOpacity onPress={() => setCameraView('side')} style={{backgroundColor: cameraView === 'side' ? '#666' : '#444', padding: 5, borderRadius: 5}}>
+                     <Text style={{color: 'white'}}>Side View</Text>
+                 </TouchableOpacity>
+             </View>
+
             <View style={containerStyle}>
                 <View style={boardContainerStyle}>
                     <Canvas shadows>
-                        <PerspectiveCamera makeDefault position={tabletopMode ? [0, 8, 2] : [0, 6, 6]} fov={50} />
+                        <PerspectiveCamera makeDefault position={cameraPosition} fov={50} />
                         <OrbitControls enablePan={false} />
                         <ambientLight intensity={0.5} />
                         <pointLight position={[10, 10, 10]} />
