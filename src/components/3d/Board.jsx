@@ -12,7 +12,8 @@ const Square = ({ position, color, onClick, selected, highlight }) => (
 );
 
 const PieceRenderer = ({ type, color, position, onClick }) => {
-    const props = { position, color: color === 'w' ? '#eee' : '#333', onClick };
+    // For 2D flat pieces, we use distinct colors for clarity
+    const props = { position, color: color === 'w' ? '#FFFFFF' : '#000000', onClick };
     switch (type) {
         case 'p': return <Pawn {...props} />;
         case 'r': return <Rook {...props} />;
